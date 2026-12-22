@@ -1,7 +1,7 @@
 object FormCustomDecode: TFormCustomDecode
-  Left = 746
+  Left = 680
   Height = 774
-  Top = 311
+  Top = 121
   Width = 978
   BorderIcons = [biSystemMenu]
   BorderStyle = bsSingle
@@ -11,7 +11,7 @@ object FormCustomDecode: TFormCustomDecode
   DoubleBuffered = True
   ParentDoubleBuffered = False
   Position = poMainFormCenter
-  LCLVersion = '4.6.0.0'
+  LCLVersion = '4.8.0.0'
   OnActivate = FormActivate
   OnClose = FormClose
   OnCreate = FormCreate

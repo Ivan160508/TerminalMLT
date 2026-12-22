@@ -796,7 +796,7 @@ var
   isSpace : boolean;
 begin
   pos := 0;
-  if mode = TDecodeMode.TDAscii then
+  if mode = TDecodeMode.TDUtf8 then
     begin
       tmp := cmd + tail;
       i := 0;
@@ -1099,7 +1099,7 @@ begin
     begin
       len := PrepareBufToSend(@BufWrite, StrCmd,  '', Settings.Preset[Settings.NumListMacros].DecodeMode);
       case Settings.Preset[Settings.NumListMacros].DecodeMode of
-        TDecodeMode.TDAscii : StrCmd := Chr(BufWrite[0]);
+        TDecodeMode.TDUtf8  : StrCmd := Chr(BufWrite[0]);
         TDecodeMode.TDHex   : StrCmd := IntToHex(BufWrite[0], 2) + ' ';
         TDecodeMode.TDDec   : StrCmd := Format('%03d ', [BufWrite[0]]);
       end;
@@ -1107,7 +1107,7 @@ begin
       for i := 2 to len do
         begin
           case Settings.Preset[Settings.NumListMacros].DecodeMode of
-            TDecodeMode.TDAscii : clitmp := clitmp + Chr(BufWrite[i - 1]);
+            TDecodeMode.TDUtf8  : clitmp := clitmp + Chr(BufWrite[i - 1]);
             TDecodeMode.TDHex   : clitmp := clitmp + IntToHex(BufWrite[i - 1], 2) + ' ';
             TDecodeMode.TDDec   : clitmp := clitmp + Format('%03d ', [BufWrite[i - 1]]);
           end;
@@ -1120,7 +1120,7 @@ begin
       len := PrepareBufToSend(@BufWrite, '',  StrTail, Settings.Preset[Settings.NumListMacros].DecodeMode);
 
       case Settings.Preset[Settings.NumListMacros].DecodeMode of
-        TDecodeMode.TDAscii : StrTail := Chr(BufWrite[0]);
+        TDecodeMode.TDUtf8  : StrTail := Chr(BufWrite[0]);
         TDecodeMode.TDHex   : StrTail := IntToHex(BufWrite[0], 2) + ' ';
         TDecodeMode.TDDec   : StrTail := Format('%03d ', [BufWrite[0]]);
       end;
@@ -1128,7 +1128,7 @@ begin
       for i := 2 to len do
         begin
           case Settings.Preset[Settings.NumListMacros].DecodeMode of
-            TDecodeMode.TDAscii : tailtmp := tailtmp + Chr(BufWrite[i - 1]);
+            TDecodeMode.TDUtf8  : tailtmp := tailtmp + Chr(BufWrite[i - 1]);
             TDecodeMode.TDHex   : tailtmp := tailtmp + IntToHex(BufWrite[i - 1], 2) + ' ';
             TDecodeMode.TDDec   : tailtmp := tailtmp + Format('%03d ', [BufWrite[i - 1]]);
           end;
@@ -1252,7 +1252,7 @@ function SendPacket(pPort : Pointer; Connect: TConnect; cmd : string; tail: stri
             if Settings.Preset[Settings.NumListMacros].isShowMode then
               begin
                 case Settings.Preset[Settings.NumListMacros].DEcodeMode of
-                  TDecodeMode.TDAscii : StrAddInfo := StrAddInfo + '[A]';
+                  TDecodeMode.TDUtf8  : StrAddInfo := StrAddInfo + '[U]';
                   TDecodeMode.TDHex   : StrAddInfo := StrAddInfo + '[H]';
                   TDecodeMode.TDDec   : StrAddInfo := StrAddInfo + '[D]';
                 end;
@@ -1271,7 +1271,7 @@ function SendPacket(pPort : Pointer; Connect: TConnect; cmd : string; tail: stri
               begin
                 isUTF := isUTF or (BufWrite[i - 1] > 127);
                 case Settings.Preset[Settings.NumListMacros].DecodeMode of
-                  TDecodeMode.TDAscii :
+                  TDecodeMode.TDUtf8 :
                     if Settings.Preset[Settings.NumListMacros].isNonPrintASCII then
                       StrAddInfo := StrAddInfo + ByteToAsciiTabl[BufWrite[i - 1]]
                     else
@@ -1284,7 +1284,7 @@ function SendPacket(pPort : Pointer; Connect: TConnect; cmd : string; tail: stri
                   Write(BinFileLog, BufWrite[i-1]);
               end;
 
-            if isUTF and (Settings.Preset[Settings.NumListMacros].DecodeMode = TDecodeMode.TDAscii) then
+            if isUTF and (Settings.Preset[Settings.NumListMacros].DecodeMode = TDecodeMode.TDUtf8) then
               begin
                 StrAddInfo := strTmp;
                 SetString(StrTmp, PAnsiChar(@BufWrite[0]), Len);
@@ -3594,7 +3594,7 @@ begin
 
       Sett^.Preset[nList].NameMacrosList := 'Presets ' + IntToStr(nList);
 
-      Sett^.Preset[nList].DecodeMode := TDecodeMode.TDAscii;
+      Sett^.Preset[nList].DecodeMode := TDecodeMode.TDUtf8;
       Sett^.Preset[nList].OutMode    := TOutMode.TOutManual;
       Sett^.Preset[nList].PeriodSend := 1000;
       Sett^.Preset[nList].ReadMode   := byte(TReadMode.TReadAscii);
@@ -4086,10 +4086,10 @@ begin
 
   FormMain.PanelSend.Font.Color := InvertColor(FormMain.Color);
 
-  if Settings.Preset[Settings.NumListMacros].DecodeMode = TDecodeMode.TDAscii then
+  if Settings.Preset[Settings.NumListMacros].DecodeMode = TDecodeMode.TDUtf8 then
     begin
       FormMain.PanelSend.Color  := Settings.Preset[Settings.NumListMacros].ColorFont_Send;
-      FormMain.PanelSend.Caption:= 'ASCII';
+      FormMain.PanelSend.Caption:= 'UTF-8';
     end
   else if Settings.Preset[Settings.NumListMacros].DecodeMode = TDecodeMode.TDHex then
     begin
@@ -5741,17 +5741,17 @@ end;
 
 procedure TFormMain.PanelSendClick(Sender: TObject);
 begin
-  if Settings.Preset[Settings.NumListMacros].DecodeMode = TDecodeMode.TDAscii then
+  if Settings.Preset[Settings.NumListMacros].DecodeMode = TDecodeMode.TDUtf8 then
     Settings.Preset[Settings.NumListMacros].DecodeMode := TDecodeMode.TDHex
   else if Settings.Preset[Settings.NumListMacros].DecodeMode = TDecodeMode.TDHex then
     Settings.Preset[Settings.NumListMacros].DecodeMode := TDecodeMode.TDDec
   else if Settings.Preset[Settings.NumListMacros].DecodeMode = TDecodeMode.TDDec then
-    Settings.Preset[Settings.NumListMacros].DecodeMode := TDecodeMode.TDAscii;
+    Settings.Preset[Settings.NumListMacros].DecodeMode := TDecodeMode.TDUtf8;
 
   case Settings.Preset[Settings.NumListMacros].DecodeMode of
     TDecodeMode.TDHex : PanelSend.Caption := 'HEX';
     TDecodeMode.TDDec : PanelSend.Caption := 'DEC';
-    TDecodeMode.TDAscii : PanelSend.Caption := 'ASCII';
+    TDecodeMode.TDUtf8: PanelSend.Caption := 'UTF-8';
   end;
 end;
 
